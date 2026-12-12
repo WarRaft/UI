@@ -58,7 +58,7 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    in the game, the JASS and
    FDF of the changes; a frame selected in VS Code lit in wc3-run's
    layers view, one clicked there selected in VS Code, one dragged there
-   moved or resized by its corners. Done.
+   moved or resized by its corners and sides. Done.
 4. **Layout** (Rust): points and sizes to rectangles in the 0.8 × 0.6
    screen as `CLayoutFrame` does (its order, its cycles, a missing
    anchor), the same as step 3's tree for the same screen.

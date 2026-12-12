@@ -94,8 +94,9 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    `BlzFrameSetVertexColor`, `BlzFrameSetFont`,
    `BlzFrameSetTextAlignment`, `BlzFrameSetLevel`) and tooltips
    (`BlzFrameSetTooltip`): "Looks and tooltips".
-   Next: the rest of Reforged's (`BlzFrameSetSpriteAnimate`,
-   `BlzFrameAddText`, `BlzFrameCageMouse`), the editor.
+   Animations, a text area's lines, the mouse kept in a frame
+   (`BlzFrameSetSpriteAnimate`, `BlzFrameAddText`, `BlzFrameCageMouse`):
+   "Animations, text areas, the mouse's cage". Next: the editor.
 
 ## Reference: Game.dll 1.26a
 

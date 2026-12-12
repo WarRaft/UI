@@ -84,9 +84,10 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    editor showing them as the game will. Done: `BlzLoadTOCFile`,
    `BlzCreateFrame`, `BlzCreateSimpleFrame`, `BlzCreateFrameByType`,
    `BlzDestroyFrame` (made again after a load, saved; the FDF's errors
-   in wc3-run's log). Next: parents and children (`BlzFrameGetParent`,
-   `BlzFrameGetChild` ...), events (`BlzTriggerRegisterFrameEvent`), the
-   editor.
+   in wc3-run's log), parents and children (`BlzFrameGetParent`,
+   `BlzFrameSetParent`, `BlzFrameGetChildrenCount`, `BlzFrameGetChild`,
+   `BlzFrameGetName`). Next: events (`BlzTriggerRegisterFrameEvent`),
+   the editor.
 
 ## Reference: Game.dll 1.26a
 
@@ -122,7 +123,9 @@ Addresses are the DLL's at its base 0x6F000000.
   +0x5C9560 (the name, the parent; unused, the priority, the context),
   a CSimpleFrame by +0x5C9610 (the name, the parent; the context): each
   registered by name and context (+0x6068A0, +0x608570). The GameUI's
-  simple frames' root is its +0x428.
+  simple frames' root is its +0x428. Put under another parent by
+  +0x5FF6D0 (a CFrame; the parent, 0, 1; its count at +4 raised for the
+  call), +0x609980 (a CSimpleFrame; the parent).
 - **Loading:** the engine's start (0x6F008420, `Engine.cpp`) opens
   `FramedefErrors.log` (`CFrameDefStatus`), where every error goes, then
   loads `UI\FrameDef\FrameDef.toc`.

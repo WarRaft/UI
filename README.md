@@ -90,10 +90,12 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    `BlzGetTriggerFrame` ..., `BlzFrameClick`: wc3-run's README, "Events").
    Controls' values and state too (`BlzFrameSetValue`,
    `BlzFrameSetEnable`, `BlzFrameSetAlpha` ...: "Values and state").
-   Next: how they look (`BlzFrameSetScale`, `BlzFrameSetTextColor`,
+   How they look (`BlzFrameSetScale`, `BlzFrameSetTextColor`,
    `BlzFrameSetVertexColor`, `BlzFrameSetFont`,
-   `BlzFrameSetTextAlignment`, `BlzFrameSetLevel`), tooltips
-   (`BlzFrameSetTooltip`), the editor.
+   `BlzFrameSetTextAlignment`, `BlzFrameSetLevel`) and tooltips
+   (`BlzFrameSetTooltip`): "Looks and tooltips".
+   Next: the rest of Reforged's (`BlzFrameSetSpriteAnimate`,
+   `BlzFrameAddText`, `BlzFrameCageMouse`), the editor.
 
 ## Reference: Game.dll 1.26a
 

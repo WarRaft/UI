@@ -81,7 +81,12 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    (`BlzLoadTOCFile`), frames made (`BlzCreateFrame`,
    `BlzCreateSimpleFrame`, `BlzCreateFrameByType`), their texture, text
    and events: jvm natives in wc3-run on Game.dll's own functions, the
-   editor showing them as the game will.
+   editor showing them as the game will. Done: `BlzLoadTOCFile`,
+   `BlzCreateFrame`, `BlzCreateSimpleFrame`, `BlzDestroyFrame` (made
+   again after a load, saved; the FDF's errors in wc3-run's log). Next:
+   `BlzCreateFrameByType`, parents and children (`BlzFrameGetParent`,
+   `BlzFrameGetChild` ...), events (`BlzTriggerRegisterFrameEvent`), the
+   editor.
 
 ## Reference: Game.dll 1.26a
 
@@ -110,6 +115,14 @@ Addresses are the DLL's at its base 0x6F000000.
 - **Blocks:** one parser per block kind (0x6F5EED50, 0x6F5EF570,
   0x6F5EFF40 ...), each a switch on the tokenizer's ids, a string after
   the block's word its name (`0x102`), `INHERITS` (`0x18A`) next.
+- **A map's TOC and frames** (wc3-run's frames.rs): the reader
+  +0x5D8DE0 (fastcall: the file, the strings' table 0x6FACD214; the
+  frames' 0x6FACD264, a status) adds to the tables (+0x5C8510 clears
+  them first: the start's); a CFrame made of its definition by
+  +0x5C9560 (the name, the parent; unused, the priority, the context),
+  a CSimpleFrame by +0x5C9610 (the name, the parent; the context): each
+  registered by name and context (+0x6068A0, +0x608570). The GameUI's
+  simple frames' root is its +0x428.
 - **Loading:** the engine's start (0x6F008420, `Engine.cpp`) opens
   `FramedefErrors.log` (`CFrameDefStatus`), where every error goes, then
   loads `UI\FrameDef\FrameDef.toc`.

@@ -44,7 +44,7 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    Game.dll's loader run on a file, what it builds dumped (each frame
    definition: type, name, `INHERITS`, its statements' values) with the
    errors it writes to `FramedefErrors.log`. fdf-rs's reading checked on
-   the game's 84 files and on test files of each odd case (case,
+   the game's 76 read files (done: the same) and on test files of each odd case (case,
    inheritance order, a missing parent, `WITHCHILDREN`, `IncludeFile`,
    repeated names, a string over a line, operators the tokenizer knows).
 2. **Frame definitions as the game has them** (fdf-rs, a model over its
@@ -140,3 +140,19 @@ game's files and on test files, one case each:
   passes no name).
 - **Lines in an included file** are said with the including file's name
   and the included file's line (`DialogWar3.fdf//625`).
+- **What it reads, dumped** (`WC3RUN_FDF_DUMP=1`): each token its
+  tokenizer gives (+0x5F0B1F: ESI the id; the lexer at [EDI]: +0x24 the
+  value, a long, a float's bits or a string's text, +0x28 a word's text,
+  +0x34 the line) and each top-level word its dispatcher is given
+  (+0x5D44E0: a registry at +0xACD3F8, a word with no handler ending the
+  file, nothing said: how `frame` and a stray number end one), written
+  again as FDF, a file between `// file` and `// end of file` (an
+  included file's inside its includer's, read once however often
+  included), the log where the game says it. Its strings are the file's
+  bytes (UTF-8 in the game's own: `Battle.net®`).
+- **fdf-rs reads the game's 76 files as the game does** (fdf-rs
+  `tests/game.rs`, `the_game_reads_what_we_parse`: the dump against its
+  syntax tree, `,` aside, numbers as the game's f32): the same
+  statements, values and blocks in every file. War3Patch.mpq's FrameDef
+  files (10 of them) have no names in its listfile: extracted with the
+  names of the dump's files.

@@ -120,6 +120,15 @@ Addresses are the DLL's at its base 0x6F000000.
 `WC3RUN_FDF_MPQ` an archive of test files over the game's). Found on the
 game's files and on test files, one case each:
 
+- **A map's FDF changes nothing in 1.26a:** `UI\FrameDef\FrameDef.toc`
+  is read once, at the engine's start (its one call, +0x85D5, before
+  any map's archive is open), and Game.dll names no other `.toc` or
+  `.fdf`. Checked in the game: BootyBay with `UI\FrameDef\UI\ResourceBar.fdf`
+  imported (ResourceBarFrame 0.6 × 0.1) loads from it, and the frame is
+  the game's 0.33828 × 0.0218. What a map can change is what's loaded
+  when the frames are made, after it's open: the files they name
+  (textures, models, by the same path) and `war3mapSkin.txt`'s
+  strings; frames moved, resized, hidden by code (Edit UI's JASS).
 - **The game's own FrameDef.toc loads with no error** once the glue's
   frame types are registered (the engine registers 7 before it reads it,
   +0x875BF0: GLUEBUTTON as BUTTON, GLUETEXTBUTTON as TEXTBUTTON,

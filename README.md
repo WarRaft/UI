@@ -88,8 +88,12 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    `BlzFrameSetParent`, `BlzFrameGetChildrenCount`, `BlzFrameGetChild`,
    `BlzFrameGetName`), events (`BlzTriggerRegisterFrameEvent`,
    `BlzGetTriggerFrame` ..., `BlzFrameClick`: wc3-run's README, "Events").
-   Next: controls' values and state (`BlzFrameSetValue`,
-   `BlzFrameSetEnable` ...), the editor.
+   Controls' values and state too (`BlzFrameSetValue`,
+   `BlzFrameSetEnable`, `BlzFrameSetAlpha` ...: "Values and state").
+   Next: how they look (`BlzFrameSetScale`, `BlzFrameSetTextColor`,
+   `BlzFrameSetVertexColor`, `BlzFrameSetFont`,
+   `BlzFrameSetTextAlignment`, `BlzFrameSetLevel`), tooltips
+   (`BlzFrameSetTooltip`), the editor.
 
 ## Reference: Game.dll 1.26a
 

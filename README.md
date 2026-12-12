@@ -53,7 +53,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 3. **The live frame tree** (wc3-run's `src/game/inspector.rs`,
    `WC3RUN_INSPECT=<port>`: VS Code's "WC3 Frames", Test Map with
    Layers): a running game's frames (type, name, parent, rectangle,
-   visibility done; points, texture, text not yet); a frame selected in
+   visibility, points, textures, a simple frame's regions done; text and
+   models not yet); a frame selected in
    VS Code lit in wc3-run's layers view, one clicked there selected in
    VS Code.
 4. **Layout** (Rust): points and sizes to rectangles in the 0.8 × 0.6

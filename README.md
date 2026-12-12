@@ -82,9 +82,9 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    `BlzCreateSimpleFrame`, `BlzCreateFrameByType`), their texture, text
    and events: jvm natives in wc3-run on Game.dll's own functions, the
    editor showing them as the game will. Done: `BlzLoadTOCFile`,
-   `BlzCreateFrame`, `BlzCreateSimpleFrame`, `BlzDestroyFrame` (made
-   again after a load, saved; the FDF's errors in wc3-run's log). Next:
-   `BlzCreateFrameByType`, parents and children (`BlzFrameGetParent`,
+   `BlzCreateFrame`, `BlzCreateSimpleFrame`, `BlzCreateFrameByType`,
+   `BlzDestroyFrame` (made again after a load, saved; the FDF's errors
+   in wc3-run's log). Next: parents and children (`BlzFrameGetParent`,
    `BlzFrameGetChild` ...), events (`BlzTriggerRegisterFrameEvent`), the
    editor.
 

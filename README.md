@@ -50,11 +50,12 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 2. **Frame definitions as the game has them** (fdf-rs, a model over its
    syntax tree): inheritance resolved as the game resolves it, values
    typed by the game's statement table; the same as step 1's dump.
-3. **The live frame tree** (wc3-run, `WC3RUN_FRAMES=<file.json>`): a
-   running game's frames (type, name, parent, points, rectangle,
-   visibility, texture, text) at a frame or on a key; the console, the
-   command card, the portrait, the minimap, the info panel as the game
-   lays them out.
+3. **The live frame tree** (wc3-run's `src/game/inspector.rs`,
+   `WC3RUN_INSPECT=<port>`: VS Code's "WC3 Frames", Test Map with
+   Layers): a running game's frames (type, name, parent, rectangle,
+   visibility done; points, texture, text not yet); a frame selected in
+   VS Code lit in wc3-run's layers view, one clicked there selected in
+   VS Code.
 4. **Layout** (Rust): points and sizes to rectangles in the 0.8 × 0.6
    screen as `CLayoutFrame` does (its order, its cycles, a missing
    anchor), the same as step 3's tree for the same screen.

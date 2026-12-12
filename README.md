@@ -1,1 +1,142 @@
 # UI
+
+The game's interface as frames: an editor that draws it the way the game
+does (from the game's FDF files and the map's), a scene where a player
+picks units and buildings and the console answers, the frame tree, and the
+code that reaches each frame. This repo is the map project (`wc3.bni`:
+Warcraft III 1.26a under wc3-run, the jvm's frame natives); the editor and
+the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
+`../wc3-run`).
+
+## At a glance
+
+- **Status:** the plan below; step 1 (how the game reads FDF) under way:
+  `wc3-run fdf` runs the game's loader; its rules found so far below.
+- **Reference for what a frame is:** the game itself. Game.dll 1.26a reads
+  the FDF files (its own tokenizer and parser, `IFDFile.cpp`), builds the
+  frames (`CFrame`, `CSimpleFrame`, `CLayoutFrame`) and lays them out;
+  wc3-run runs its code alone (as `wc3-run ini` runs its `.txt` parser)
+  and in a game (the live frame tree). What our readers give is checked
+  against it, never against documentation.
+- **Secondary references:** Tasyen's "The Big UI-Frame Tutorial" (Hive:
+  Reforged's API and the frames' names; Hive refuses automated reading,
+  so read in a browser), `../UjAPI-main` (its origin frames),
+  `../Edemium` (a map whose UI is made with these natives).
+
+## Rules
+
+- **The game decides.** Every rule of reading and layout is found in
+  Game.dll (decompiled, then run by wc3-run on test files) and written
+  down here with the address it came from. Where Reforged differs, it's
+  said, not guessed.
+- **Text is the truth** (the toolchain's rule): the editor's changes are
+  the map's text (its `.fdf`, `.toc` and code), shown live; nothing kept
+  only in the editor.
+- **Rust does the work, the page draws** (the World Editor's rule): a
+  process reads the files and lays the frames out; the VS Code page
+  draws what it's sent and sends input.
+- **No names known by heart.** Frame types, statements and origin frames
+  come from the game's tables (below), not lists typed in.
+
+## Plan
+
+1. **How the game reads FDF** (`wc3-run fdf <game> <file.fdf|.toc>`):
+   Game.dll's loader run on a file, what it builds dumped (each frame
+   definition: type, name, `INHERITS`, its statements' values) with the
+   errors it writes to `FramedefErrors.log`. fdf-rs's reading checked on
+   the game's 84 files and on test files of each odd case (case,
+   inheritance order, a missing parent, `WITHCHILDREN`, `IncludeFile`,
+   repeated names, a string over a line, operators the tokenizer knows).
+2. **Frame definitions as the game has them** (fdf-rs, a model over its
+   syntax tree): inheritance resolved as the game resolves it, values
+   typed by the game's statement table; the same as step 1's dump.
+3. **The live frame tree** (wc3-run, `WC3RUN_FRAMES=<file.json>`): a
+   running game's frames (type, name, parent, points, rectangle,
+   visibility, texture, text) at a frame or on a key; the console, the
+   command card, the portrait, the minimap, the info panel as the game
+   lays them out.
+4. **Layout** (Rust): points and sizes to rectangles in the 0.8 × 0.6
+   screen as `CLayoutFrame` does (its order, its cycles, a missing
+   anchor), the same as step 3's tree for the same screen.
+5. **The scene** (this repo): a small 1.26a map, a few players' units, a
+   hero, workers, buildings, so that picking each shows its console
+   (portrait, info panel, command card, inventory, build menu); the code
+   that reaches frames (`BlzGetOriginFrame`, `BlzGetFrameByName`,
+   `BlzFrameSetPoint` ...) with what each line does. Tested in wc3-run.
+6. **The editor** (wc3-rs extension, a page per project): the screen
+   drawn from steps 2 and 4 (textures, text, models' portraits from the
+   toolchain's readers) over the scene; the frame tree beside it; a frame
+   picked shows its definition, its inheritance chain, how to reach it in
+   code (origin frame, by name and context, a child) and its points;
+   moving or resizing writes the map's code or FDF (text is the truth).
+7. **Picking in the editor's scene:** units and buildings of the map
+   picked as in the game, the console filled from the object data
+   (abilities to command buttons by their positions, the inventory, the
+   build menu), as the game's frames show it in step 3.
+8. **The map's own frames:** its `.toc` and `.fdf` loaded
+   (`BlzLoadTOCFile`), frames made (`BlzCreateFrame`,
+   `BlzCreateSimpleFrame`, `BlzCreateFrameByType`), their texture, text
+   and events: jvm natives in wc3-run on Game.dll's own functions, the
+   editor showing them as the game will.
+
+## Reference: Game.dll 1.26a
+
+Addresses are the DLL's at its base 0x6F000000.
+
+- **Source files** (from its asserts): `IFDFile.cpp` (the parser,
+  0x6F5E8410–0x6F5EFF40), `FDFile.cpp`, `FrameDef.cpp`, `Tokenizer.cpp`,
+  `CFrame.cpp`, `CSimpleFrame.cpp`, `CScreenFrame.cpp`, `CFramePoint.cpp`,
+  the frame kinds' (`CTextFrame.cpp`, `CButtonFrame.cpp` ...).
+- **The tokenizer's words:** a table of 235 (id, text) at 0x6F96CBA0:
+  `0x100` long, `0x101` float, `0x102` string literals, C operators
+  (`<<=` `==` `&&` `%=` ...), then the statements (`0x117` `Frame`,
+  `0x118` `StringList`, `0x119` `Texture`, `0x11A` `String`, `0x11B`
+  `IncludeFile`, `0x11E` `Anchor`, `0x18A` `INHERITS`, `0x18B`
+  `WITHCHILDREN` ...).
+- **Frame types:** 33 (name, factory) at 0x6F96B6A8: BASE, FRAME,
+  CONTROL, BUTTON, SPRITE, MESSAGE, TEXT, BACKDROP, TEXTBUTTON, CHECKBOX,
+  EDITBOX, SLIDER, SCROLL, SCROLLBAR, RADIOGROUP, LISTBOXITEM, LISTBOX,
+  STATUSBAR, HIGHLIGHT, MODEL, DIALOG, MENU, POPUPMENU, CHATDISPLAY,
+  TEXTAREA, LISTBUTTON, SIMPLETOP, SIMPLEFRAME, SIMPLEGRID, SIMPLEBUTTON,
+  SIMPLECHECKBOX, SIMPLESTATUSBAR, SIMPLEMESSAGEFRAME. A type is found by
+  Storm's hash of its name (`Ordinal_590`, 0x6F5EBFA0); one not there is
+  looked for among types registered at run time (0x6FACD580: the glue's
+  GLUEBUTTON, GLUETEXTBUTTON ...), else `(%s//%d) Error, unrecognized
+  frametype "%s"!`.
+- **Blocks:** one parser per block kind (0x6F5EED50, 0x6F5EF570,
+  0x6F5EFF40 ...), each a switch on the tokenizer's ids, a string after
+  the block's word its name (`0x102`), `INHERITS` (`0x18A`) next.
+- **Loading:** the engine's start (0x6F008420, `Engine.cpp`) opens
+  `FramedefErrors.log` (`CFrameDefStatus`), where every error goes, then
+  loads `UI\FrameDef\FrameDef.toc`.
+
+## Reference: how the game reads FDF (step 1)
+
+`wc3-run fdf <game> <file.toc> [frame ...]` (Game.dll's loader alone;
+`WC3RUN_FDF_MPQ` an archive of test files over the game's). Found on the
+game's files and on test files, one case each:
+
+- **The game's own FrameDef.toc loads with no error** once the glue's
+  frame types are registered (the engine registers 7 before it reads it,
+  +0x875BF0: GLUEBUTTON as BUTTON, GLUETEXTBUTTON as TEXTBUTTON,
+  GLUECHECKBOX, GLUEPOPUPMENU, GLUEEDITBOX and SLASHCHATBOX as EDITBOX,
+  TIMERTEXT as TEXT). Without them its files give 72 errors.
+- **Keywords in their case only:** a file whose first word is `frame`
+  gives nothing and says nothing; `inherits` says `Expected "{", but found
+  "{"` (sic). **Frame types in any case** (`"backdrop"`: Storm's hash).
+- **An error stops the rest of its file;** the frame being read is kept
+  (with what it read till then), the frames below it aren't.
+- **`INHERITS` only of a frame above** (`cannot find frame "X" for "Y" to
+  inherit from!`), and of the same type (`frame Copy cannot inherit from
+  Parent: conflicting types`).
+- **The table of frames by name** (what `BlzGetFrameByName`/
+  `BlzCreateFrame` see) has a toc's files' top-level frames only: a
+  frame only in an `IncludeFile`'s file, or a child, isn't in it. Names
+  are found in their case only (`ConsoleUI`, not `consoleui`).
+- **A name twice:** `Error, frame Dup already found!` (no file or line).
+- **A statement not of the frame's type:** `token "Wibble" invalid for
+  given frame type!`; a missing `,`: `Expected ",", but found "Height"`.
+- **An unknown type:** `unrecognized frametype "(null)"!` (the game
+  passes no name).
+- **Lines in an included file** are said with the including file's name
+  and the included file's line (`DialogWar3.fdf//625`).

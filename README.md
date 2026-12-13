@@ -384,6 +384,15 @@ writes).
   slider's thumb, a scroll bar's two buttons, a text area's and a list's
   scroll bar (0.03 wide, hidden), an edit box's texts. `CONTROL` by type
   is none: the game falls, wc3-run gives null.
+- **The GameUI's children** as a map starts: the world, the portrait's, the
+  simple frames' top, the clock's, the minimap, CinematicPanel; the
+  dialogs (LogDialog, AllianceDialog, the menu's) only after the map's
+  initialization, so its children's numbers from 6 on aren't the same
+  then. ConsoleUI's: the minimap's buttons', the command card's
+  background, the command card, the info bar, the resource bar, the upper
+  buttons, the hero bar, the idle workers'; the tooltip after a unit's
+  first picked. Neither has a parent. All: wc3-run's
+  `tests/maps/game-frames.sh`.
 - **Simple frames' levels:** CSimpleTop draws them all together, not as
   they're in each other, after the portrait and before the clock, the
   minimap and every frame that isn't simple: no level puts one over a

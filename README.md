@@ -10,10 +10,18 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 
 ## At a glance
 
-- **Status:** steps 1–4 and 8 of the plan done (how the game reads FDF,
-  the definitions, the live tree, the layout, a map's own frames); step 6
-  begun: VS Code's Frames view draws an `.fdf` without the game. Next:
-  the scene (5) and the console in the editor (6, 7).
+- **Status:** steps 1–5 and 8 of the plan done (how the game reads FDF,
+  the definitions, the live tree, the layout, the scene, a map's own
+  frames); step 6 begun: VS Code's Frames view draws an `.fdf` without
+  the game. Next: the whole console in the editor (6, 7).
+- **Run:** Test Map or Edit UI (the buttons in VS Code, on any file
+  here), or `wc3 build --project .` (`build/scene.w3x`); wc3-run only
+  (its VM and natives). `tests/consoles.sh <game> <out>` after `wc3 build
+  --project tests`: hands off the mouse meanwhile, it's the game's.
+- **Code:** `map/` (the map's files; `UI/Scene.fdf` the panel's frames),
+  `src/scene.j` (the scene), `src/examples.j` (a function an example of
+  reaching the game's frames), `src/panel.j` (their check boxes),
+  `tests/` (the tour of the consoles).
 - **Reference for what a frame is:** the game itself. Game.dll 1.26a reads
   the FDF files (its own tokenizer and parser, `IFDFile.cpp`), builds the
   frames (`CFrame`, `CSimpleFrame`, `CLayoutFrame`) and lays them out;
@@ -71,6 +79,7 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    (portrait, info panel, command card, inventory, build menu); the code
    that reaches frames (`BlzGetOriginFrame`, `BlzGetFrameByName`,
    `BlzFrameSetPoint` ...) with what each line does. Tested in wc3-run.
+   Done ("The scene" below).
 6. **The editor** (wc3-rs extension, a page per project): the screen
    drawn from steps 2 and 4 (textures, text, models' portraits from the
    toolchain's readers) over the scene; the frame tree beside it; a frame
@@ -104,6 +113,34 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    Animations, a text area's lines, the mouse kept in a frame
    (`BlzFrameSetSpriteAnimate`, `BlzFrameAddText`, `BlzFrameCageMouse`):
    "Animations, text areas, the mouse's cage". Next: the editor.
+
+## Reference: the scene
+
+Player 1 (Human): a town hall, barracks, altar, blacksmith, guard tower,
+farms, three peasants, four footmen, a rifleman, a priest, a sorceress, a
+mortar team, a Paladin (level 4, four items, skill points to spend) and an
+Archmage. Player 2 (Orc, a computer that stays): three grunts, a
+headhunter, a Blademaster. A gold mine, a merchant, a tavern, two trolls
+in the south, items on the ground.
+
+- **The examples** (the panel's boxes; off gives the game's back): the
+  command buttons in a row (origin frames), the unit's name held (by
+  name, `FrameHold`), no minimap, the items in a column (each on the one
+  before), the upper bar half clear (children), the hero's life on its
+  icon (`BlzCreateFrameByType`, a point on the game's frame), a button
+  with a tooltip that heals what's selected (FDF, an event, in sync).
+- **Their own frames by context:** a row's made of one definition, its
+  create context its number; its children's `SetPoint`s need
+  `UseActiveContext`, else the names are looked for in context 0.
+- **What a click makes is there later:** the event comes back in a turn,
+  `BlzFrameClick`'s too.
+- **The tour** (`tests/consoles.sh`): 15 consoles (each building, a
+  worker, one and four soldiers, a caster, both heroes, the shops, an
+  enemy, the mine) and each example on and off, the game's whole frame
+  tree for each in `<out>/<name>.json`. Checked: where each example puts
+  its frames, and that off, every frame code can reach is where it was.
+  Not checked by it: the upper bar's alpha (seen in a picture), the
+  tooltip under a mouse, two players.
 
 ## Reference: Game.dll 1.26a
 

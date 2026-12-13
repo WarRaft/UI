@@ -1,0 +1,76 @@
+// The scene's panel (src/panel.j makes it): a row for each example of
+// src/examples.j. Open it in VS Code and press Frames to see it drawn.
+
+// A file's own frames inherit from those above and from the files it
+// names alone: the game's templates come with their file.
+IncludeFile "UI\FrameDef\UI\EscMenuTemplates.fdf",
+
+Frame "BACKDROP" "ScenePanel" {
+    Width 0.2,
+    Height 0.25,
+    DecorateFileNames,
+    BackdropTileBackground,
+    BackdropBackground "EscMenuBackground",
+    BackdropCornerFlags "UL|UR|BL|BR|T|L|B|R",
+    BackdropCornerSize 0.03,
+    BackdropBackgroundSize 0.128,
+    BackdropBackgroundInsets 0.006 0.006 0.006 0.006,
+    BackdropEdgeFile "EscMenuBorder",
+    BackdropBlendAll,
+
+    Frame "TEXT" "ScenePanelTitle" INHERITS "EscMenuTitleTextTemplate" {
+        SetPoint TOP, "ScenePanel", TOP, 0.0, -0.022,
+        Text "Frame examples",
+    }
+}
+
+// One example's row, made once for each with the create context its
+// number: BlzGetFrameByName("SceneRowText", 3) is the third's.
+// UseActiveContext: a SetPoint's name is looked for in that context, not
+// in context 0.
+Frame "FRAME" "SceneRow" {
+    Width 0.16,
+    Height 0.024,
+
+    Frame "GLUECHECKBOX" "SceneRowCheck" INHERITS WITHCHILDREN "EscMenuCheckBoxTemplate" {
+        UseActiveContext,
+        SetPoint LEFT, "SceneRow", LEFT, 0.0, 0.0,
+    }
+    Frame "TEXT" "SceneRowText" INHERITS "EscMenuLabelTextTemplate" {
+        UseActiveContext,
+        SetPoint LEFT, "SceneRowCheck", RIGHT, 0.004, 0.0,
+        Text "An example",
+    }
+}
+
+// A button of the map's own: an icon, a light under the mouse.
+Frame "GLUEBUTTON" "SceneHeal" {
+    Width 0.034,
+    Height 0.034,
+
+    ControlStyle "AUTOTRACK|HIGHLIGHTONMOUSEOVER",
+    ControlBackdrop "SceneHealIcon",
+    Frame "BACKDROP" "SceneHealIcon" {
+        BackdropBackground "ReplaceableTextures\CommandButtons\BTNHeal.blp",
+    }
+    ControlMouseOverHighlight "SceneHealLight",
+    Frame "HIGHLIGHT" "SceneHealLight" {
+        HighlightType "FILETEXTURE",
+        HighlightAlphaFile "UI\Glues\ScoreScreen\scorescreen-tab-hilight.blp",
+        HighlightAlphaMode "ADD",
+    }
+}
+
+// Its tooltip: hidden till the mouse is over it.
+Frame "BACKDROP" "SceneHealTip" {
+    Width 0.15,
+    Height 0.03,
+    DecorateFileNames,
+    BackdropBackground "EscMenuEditBoxBackground",
+    BackdropBlendAll,
+
+    Frame "TEXT" "SceneHealTipText" INHERITS "EscMenuInfoTextTemplate" {
+        SetPoint CENTER, "SceneHealTip", CENTER, 0.0, 0.0,
+        Text "Heals what you have selected",
+    }
+}

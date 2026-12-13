@@ -1,0 +1,18 @@
+// The scene (README, the plan's step 5): a small map whose units and
+// buildings show every console there is, and the code that reaches the
+// game's frames. wc3-run's VM runs it: its natives are Reforged's.
+
+[project]
+game="/Volumes/TrascendSSD/Warcraft III (Vanilla)/Warcraft III 1.26a Full (EN)"
+
+[map]
+root=map
+
+[code]
+sources=src
+
+// What Test Map and Edit UI run.
+[build]
+name=scene
+script=jvm
+out=build/scene.w3x

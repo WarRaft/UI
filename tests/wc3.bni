@@ -1,0 +1,15 @@
+// The scene with a tour of it (src/tour.j): tests/consoles.sh runs it.
+
+[project]
+game="/Volumes/TrascendSSD/Warcraft III (Vanilla)/Warcraft III 1.26a Full (EN)"
+
+[map]
+root=../map
+
+[code]
+sources=../src,src
+
+[build]
+name=tour
+script=jvm
+out=build/ui-tour.w3x

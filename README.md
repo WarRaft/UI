@@ -374,7 +374,11 @@ writes).
   by their places in memory, whichever was made first, and may change
   as a save is loaded: give one a level.
 - **A slider:** 0 to 1, at 0, till said. Its thumb goes from its left, an
-  upright one's from its bottom (the least value there).
+  upright one's from its bottom (the least value there). The mouse puts
+  it, pressed anywhere on it or its thumb pulled: the value is the mouse's
+  part of as much as the thumb goes (a `SCROLLBAR`: of all the bar), from
+  the least, at the step's multiples (`SliderStepSize`,
+  `BlzFrameSetStepSize`; none said: any value, a `SCROLLBAR`'s by 0.01).
 - **A text area** (`CTextArea`, +0x61dd30, +0x61e0b0, +0x61da20): its
   lines are `TextAreaLineHeight` + `TextAreaLineGap` apart (0.015, 0) from
   `TextAreaInset` (0.01) under its top, in its own font. As many are seen

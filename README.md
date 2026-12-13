@@ -373,6 +373,17 @@ writes).
   no size said (a text's too), a button's text its text frame's, a value
   by `SliderInitialValue`, a simple status bar's 50 of 0 to 100. A
   String's and a Texture's parent is null.
+- **A frame's children** (`BlzFrameGetChild`): those of its family only
+  (simple ones, or the others; no String, no Texture). Simple ones as
+  they were put there, whatever their levels. The others by level, one
+  put after those of its level; `SetLevel` puts it last of its level even
+  when it's that already, `SetParent` to the parent it has does nothing.
+  Level -1: `ControlBackdrop`, then `Pushed`, `Disabled`,
+  `DisabledPushed`, whatever their order in the file; highlights 9750.
+  The game makes what a control says none of: a text button's text, a
+  slider's thumb, a scroll bar's two buttons, a text area's and a list's
+  scroll bar (0.03 wide, hidden), an edit box's texts. `CONTROL` by type
+  is none: the game falls, wc3-run gives null.
 - **Simple frames' levels:** CSimpleTop draws them all together, not as
   they're in each other, after the portrait and before the clock, the
   minimap and every frame that isn't simple: no level puts one over a

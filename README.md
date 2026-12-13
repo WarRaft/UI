@@ -10,8 +10,10 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 
 ## At a glance
 
-- **Status:** the plan below; step 1 (how the game reads FDF) under way:
-  `wc3-run fdf` runs the game's loader; its rules found so far below.
+- **Status:** steps 1–4 and 8 of the plan done (how the game reads FDF,
+  the definitions, the live tree, the layout, a map's own frames); step 6
+  begun: VS Code's Frames view draws an `.fdf` without the game. Next:
+  the scene (5) and the console in the editor (6, 7).
 - **Reference for what a frame is:** the game itself. Game.dll 1.26a reads
   the FDF files (its own tokenizer and parser, `IFDFile.cpp`), builds the
   frames (`CFrame`, `CSimpleFrame`, `CLayoutFrame`) and lays them out;
@@ -49,7 +51,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    repeated names, a string over a line, operators the tokenizer knows).
 2. **Frame definitions as the game has them** (fdf-rs, a model over its
    syntax tree): inheritance resolved as the game resolves it, values
-   typed by the game's statement table; the same as step 1's dump.
+   typed by the game's statement table; the same as step 1's dump. Done
+   (fdf-rs's `defs.rs`, its README, "definitions" and "layout").
 3. **The live frame tree** (wc3-run's `src/game/inspector.rs`,
    `WC3RUN_INSPECT=<port>`; VS Code's Edit UI, the MCP's `ui_*`): a
    running game's frames (type, name, parent, rectangle, visibility,
@@ -61,7 +64,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    moved or resized by its corners and sides. Done.
 4. **Layout** (Rust): points and sizes to rectangles in the 0.8 × 0.6
    screen as `CLayoutFrame` does (its order, its cycles, a missing
-   anchor), the same as step 3's tree for the same screen.
+   anchor), the same as step 3's tree for the same screen. Done (fdf-rs's
+   `layout.rs`, checked by wc3-run's `tests/maps/fdf-layout.sh`).
 5. **The scene** (this repo): a small 1.26a map, a few players' units, a
    hero, workers, buildings, so that picking each shows its console
    (portrait, info panel, command card, inventory, build menu); the code
@@ -73,6 +77,9 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    picked shows its definition, its inheritance chain, how to reach it in
    code (origin frame, by name and context, a child) and its points;
    moving or resizing writes the map's code or FDF (text is the truth).
+   Done for one `.fdf` (wc3-rs README, "Frame definitions (FDF)",
+   Frames); left: the whole screen with the game's console, models and
+   sprites, frames made by code.
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
@@ -165,8 +172,9 @@ game's files and on test files, one case each:
 - **An error stops the rest of its file;** the frame being read is kept
   (with what it read till then), the frames below it aren't.
 - **`INHERITS` only of a frame above** (`cannot find frame "X" for "Y" to
-  inherit from!`), and of the same type (`frame Copy cannot inherit from
-  Parent: conflicting types`).
+  inherit from!`), one that takes the new frame's type's statements (else
+  `frame Copy cannot inherit from Parent: conflicting types`). Children
+  copied by `WITHCHILDREN` have no name: code can't find them.
 - **The table of frames by name** (what `BlzGetFrameByName`/
   `BlzCreateFrame` see) has a toc's files' top-level frames only: a
   frame only in an `IncludeFile`'s file, or a child, isn't in it. Names

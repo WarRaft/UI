@@ -10,11 +10,11 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 
 ## At a glance
 
-- **Status:** steps 1–5, 7 and 8 of the plan done (how the game reads
-  FDF, the definitions, the live tree, the layout, the scene, picking in
-  the editor, a map's own frames); step 6 all but frames made by code:
-  VS Code draws an `.fdf` (Frames) and the game's
-  console as the map's units have it (Console) without the game.
+- **Status:** every step of the plan done (how the game reads FDF, the
+  definitions, the live tree, the layout, the scene, the editor, picking
+  in it, a map's own frames): VS Code draws an `.fdf` (Frames), and the
+  game's console as the map's units have it with the frames the map's
+  code makes (Console), without the game.
 - **Run:** Test Map or Edit UI (the buttons in VS Code, on any file
   here), or `wc3 build --project .` (`build/scene.w3x`); wc3-run only
   (its VM and natives). `tests/consoles.sh <game> <out>` after `wc3 build
@@ -93,8 +93,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    definitions (FDF)", Frames, Console), the portrait and the clock
    with it ("The portrait and the clock" below); the console's frames moved there are a
    function's calls in the map's code ("Frames moved by code" below);
-   an FDF's own models too ("Models in an FDF" below); left: frames
-   made by code.
+   an FDF's own models too ("Models in an FDF" below), and the
+   frames the map's code makes ("Frames made by code" below).
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
@@ -283,8 +283,9 @@ Frames (`editor/src/sprites.rs`, `webview/console-models.js`).
   rectangle (it clips what has no camera too). `SpriteScale` scales the
   model about its origin, not its camera: it goes out of sight.
 - **Light:** none: what's lit is black, `Unshaded` layers are as they are;
-  team colour is white. `LayerStyle "NOSHADING"` changes nothing. (Not
-  looked at in Reforged.)
+  team colour and team glow are white. `LayerStyle "NOSHADING"` changes
+  nothing. (Not looked at in Reforged.) wc3-run's `FrameSetLight` gives a
+  frame and all in it a light: "Frames made by code" below.
 - **Animation:** a SPRITE plays the model's first sequence, whatever its
   name: round, or once, held at its end (`NonLooping`). A MODEL plays
   nothing: its tracks are at their last keys, global sequences and
@@ -322,6 +323,40 @@ view's) and by maps that hid them.
   is the armor's.
 - A `CFrame` (the world, the minimap, the portrait, the clock) is cut at
   the screen's sides; a simple frame isn't.
+
+## Reference: frames made by code (Game.dll 1.26a, wc3-run)
+
+Measured by wc3-run's `tests/maps/code-frames` (`tests/maps/fdf-models.sh
+<game> <out> code-frames`), which wc3-rs's Console is checked against
+(`editor/src/made.test.rs`, env `CODE_FRAMES_TREE`, the `tree.json` it
+writes).
+
+- **Light** (the jvm's, neither Reforged's nor UjAPI's, whose launcher
+  lights every model alike): `FrameSetLight(frame, x, y, z, color,
+  ambient)`, the way it goes, its colour, the ambient one's. The
+  portrait's: `(f, -1.0, 0.8, -1.0, 0xFFFFFFFF, 0xFF545454)`. On every
+  model in the frame, the nearest light's: one call on a panel lights all
+  its models, one of its own is lit apart. `FrameClearLight(frame)`: none,
+  the game's own again for the portrait. A frame that says `NOSHADING`
+  isn't lit.
+- **Scale** (`BlzFrameSetScale`): the frame's size, its points' numbers
+  (but `BlzFrameSetAbsPoint`'s), its text, its model, and its children's,
+  said before or after; a child made later takes its parent's. Not a
+  backdrop's corners, insets and tiles.
+- **A simple frame of nothing** (`BlzCreateFrameByType("SIMPLESTATUSBAR",
+  name, parent, "", 0)`) is over all of its parent: `BlzFrameSetPoint`
+  changes one corner, the other stays. `BlzFrameClearAllPoints` first.
+- A bar made is at 50 of 0 to 100: half of it drawn.
+- **A text's font:** `FrameFont "MasterFont"` with no `DecorateFileNames`
+  is no file: the game's own font, 0.012 high, as one that says none (a
+  simple frame's `String` so crashes the game). One whose FDF says it is
+  `FIXEDSIZE` is as high as its font's picture at the window's size, not
+  as said; `BlzFrameSetFont`'s is exact.
+- A `String` with no points is in the middle of its frame; a text of a
+  button with no `ButtonText`, from the button's top left.
+- The text of a definition made in contexts of its own is put by context
+  0's frame, unless it says `UseActiveContext`: rows of one definition
+  have their texts over each other.
 
 ## Reference: how the game reads FDF (step 1)
 

@@ -283,7 +283,7 @@ Frames (`editor/src/sprites.rs`, `webview/console-models.js`).
   rectangle (it clips what has no camera too). `SpriteScale` scales the
   model about its origin, not its camera: it goes out of sight.
 - **Light:** none: what's lit is black, `Unshaded` layers are as they are;
-  team colour and team glow are white. `LayerStyle "NOSHADING"` changes
+  team colour and team glow are white (the glow none in wc3-run). `LayerStyle "NOSHADING"` changes
   nothing. (Not looked at in Reforged.) wc3-run's `FrameSetLight` gives a
   frame and all in it a light: "Frames made by code" below.
 - **Animation:** a SPRITE plays the model's first sequence, whatever its
@@ -338,7 +338,9 @@ writes).
   model in the frame, the nearest light's: one call on a panel lights all
   its models, one of its own is lit apart. `FrameClearLight(frame)`: none,
   the game's own again for the portrait. A frame that says `NOSHADING`
-  isn't lit.
+  isn't lit. A model in a frame is no team's, so its team glow (a
+  portrait's background), white in the game as it is, isn't drawn by
+  wc3-run: the light would colour the whole rectangle.
 - **Scale** (`BlzFrameSetScale`): the frame's size, its points' numbers
   (but `BlzFrameSetAbsPoint`'s), its text, its model, and its children's,
   said before or after; a child made later takes its parent's. Not a
@@ -361,6 +363,16 @@ writes).
 - **Levels** (`BlzFrameSetLevel`): a frame's over its parent's other
   children of a lesser one, all at 0 first; of one level the last set is
   over. Under 0 a child of the game's UI is under the world: not seen.
+- **Simple frames' levels:** CSimpleTop draws them all together, not as
+  they're in each other, after the portrait and before the clock, the
+  minimap and every frame that isn't simple: no level puts one over a
+  `BACKDROP`. Ten levels, 0 to 9: the console's art is at 1, a frame put
+  under the game's UI at 2, a child one over its parent (made later or put
+  under it too); `BlzFrameSetLevel` moves the children as far, and 0 is
+  under the console's art. In a level: the five draw layers, in a layer the
+  textures, then the texts. **Textures of one level and layer** are drawn
+  by their places in memory, whichever was made first, and may change
+  as a save is loaded: give one a level.
 - **A slider:** 0 to 1, at 0, till said. Its thumb goes from its left, an
   upright one's from its bottom (the least value there).
 - **A text area** (`CTextArea`, +0x61dd30, +0x61e0b0, +0x61da20): its

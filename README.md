@@ -132,6 +132,10 @@ in the south, items on the ground.
 - **Their own frames by context:** a row's made of one definition, its
   create context its number; its children's `SetPoint`s need
   `UseActiveContext`, else the names are looked for in context 0.
+- **A `.toc` of one line ends with an empty line:** `UI\Scene.fdf` and
+  one `\n` isn't read (`BlzLoadTOCFile` false, no frame made); `\n\n` is,
+  and `\r\n`. Git makes `\r\n` `\n` here, so the file has the empty
+  line. Why, and what a longer list loses, isn't found yet.
 - **What a click makes is there later:** the event comes back in a turn,
   `BlzFrameClick`'s too.
 - **The tour** (`tests/consoles.sh`): 15 consoles (each building, a

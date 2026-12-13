@@ -22,7 +22,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 - **Code:** `map/` (the map's files; `UI/Scene.fdf` the panel's frames),
   `src/scene.j` (the scene), `src/examples.j` (a function an example of
   reaching the game's frames), `src/panel.j` (their check boxes),
-  `tests/` (the tour of the consoles; `tests/map` units of its own whose
+  `tests/` (the tour of the consoles, `moved/` the same with the frames
+  moved by code; `tests/map` units of its own whose
   buttons want one place).
 - **Reference for what a frame is:** the game itself. Game.dll 1.26a reads
   the FDF files (its own tokenizer and parser, `IFDFile.cpp`), builds the
@@ -90,9 +91,9 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    moving or resizing writes the map's code or FDF (text is the truth).
    Done for one `.fdf` and the game's console (wc3-rs README, "Frame
    definitions (FDF)", Frames, Console), the portrait and the clock
-   with it ("The portrait and the clock" below); left: an FDF's own models
-   and sprites, frames made by code, the console's frames moved there (Edit
-   UI does it in the game).
+   with it ("The portrait and the clock" below); the console's frames moved there are a
+   function's calls in the map's code ("Frames moved by code" below);
+   left: an FDF's own models and sprites, frames made by code.
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
@@ -257,6 +258,29 @@ lights, materials). Drawn so by wc3-rs's Console
 - **A geoset's colour with no key in the animation** (`KGAC` has keys,
   none of them in it) is black, an alpha's (`KGAO`) 1: the clock's star
   is there by day, unseen.
+
+## Reference: frames moved by code (Game.dll 1.26a, wc3-run)
+
+Measured by `tests/moved.sh` (every frame code reaches in the consoles
+moved as the map starts, `tests/moved/src/moved.j`, which wc3-rs's
+`writes_the_moves` test writes; 55 consoles, the same as the Console
+view's) and by maps that hid them.
+
+- **Placed again by the game** whenever a unit's selected, so code's place
+  stays only held (`FrameHold(frame, FRAME_HOLD_POINTS, true)`): the
+  command buttons, the hero buttons, the info panel's icons
+  (`SimpleInfoPanelIconDamage` 0 and 1, `Armor` 2, `Rank` 3, `Food` 4,
+  `Gold` 5, `Hero` 6). Their sizes stay. All others stay where code put
+  them, as do the strings and textures in them.
+- **Shown again by the game** (`FRAME_HOLD_VISIBLE`): those, the item
+  buttons, the heroes' life and mana bars, `SimpleHeroLevelBar`,
+  `SimpleInfoPanelUnitDetail`. Not: the bars themselves, the minimap and
+  its buttons, the portrait, the clock, the upper buttons, the idle
+  workers' button.
+- A String's or Texture's context is its frame's: `InfoPanelIconValue` 2
+  is the armor's.
+- A `CFrame` (the world, the minimap, the portrait, the clock) is cut at
+  the screen's sides; a simple frame isn't.
 
 ## Reference: how the game reads FDF (step 1)
 

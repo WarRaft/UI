@@ -1,0 +1,17 @@
+// The tour (../src/tour.j) with every frame the Console view can move
+// moved by code (src/moved.j, written by the view): tests/moved.sh runs it.
+
+[project]
+game="/Volumes/TrascendSSD/Warcraft III (Vanilla)/Warcraft III 1.26a Full (EN)"
+
+[map]
+root=../../map
+root=../map
+
+[code]
+sources=../../src,../src,src
+
+[build]
+name=moved
+script=jvm
+out=../build/ui-moved.w3x

@@ -10,16 +10,17 @@
 #   tests/consoles.sh <the game's folder> <out folder>
 game=$1
 out=$2
+tour=${UI_TOUR:-ui-tour} # moved.sh's: ui-moved
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$game/Maps/Test" "$game/Logs/ui-tour" "$out"
-cp "$here/build/ui-tour.w3x" "$game/Maps/Test/ui-tour.w3x"
+cp "$here/build/$tour.w3x" "$game/Maps/Test/$tour.w3x"
 rm -f "$game/Logs/ui-tour/"*.txt "$out/"*.json
-exec python3 -I - "$game" "$out" "${WC3_RUN:-$here/../../wc3-run/target/release/wc3-run}" <<'PY'
+exec python3 -I - "$game" "$out" "${WC3_RUN:-$here/../../wc3-run/target/release/wc3-run}" "$tour" <<'PY'
 import json, os, socket, subprocess, sys, time
-game, out, run = sys.argv[1:]
+game, out, run, tour = sys.argv[1:]
 listen = socket.create_server(("127.0.0.1", 0))
 env = dict(os.environ, WC3RUN_INSPECT=str(listen.getsockname()[1]), WC3RUN_ACTIVE="1")
-p = subprocess.Popen([run, f"{game}/War3.exe", "-window", "-loadfile", "Maps\\Test\\ui-tour.w3x"], env=env, stdout=open(f"{out}/wc3-run.log", "w"), stderr=subprocess.STDOUT)
+p = subprocess.Popen([run, f"{game}/War3.exe", "-window", "-loadfile", f"Maps\\Test\\{tour}.w3x"], env=env, stdout=open(f"{out}/wc3-run.log", "w"), stderr=subprocess.STDOUT)
 said = f"{game}/Logs/ui-tour"
 life = 0
 tree, now, since, done, seen, end = None, None, 0, False, set(), time.time() + 420
@@ -68,6 +69,9 @@ for f in names:
             x = by.get(x["parent"])
         return True
     print(f[:-5], sum(map(shown, t)), "frames shown,", sum(x["class"] == "CCommandButton" and shown(x) for x in t), "command buttons,", next((x.get("text") for x in t if x["name"] in ("SimpleNameValue", "SimpleBuildingNameValue") and shown(x) and x.get("text")), None))
+if tour == "ui-moved":
+    # The examples put the game's places back, not the moved ones.
+    sys.exit(not done)
 def what(name):
     """The game's frames by how code reaches them: where, shown, the text."""
     t = json.load(open(f"{out}/{name}.json"))

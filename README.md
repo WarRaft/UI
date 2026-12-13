@@ -358,6 +358,21 @@ writes).
   0's frame, unless it says `UseActiveContext`: rows of one definition
   have their texts over each other.
 
+- **Levels** (`BlzFrameSetLevel`): a frame's over its parent's other
+  children of a lesser one, all at 0 first; of one level the last set is
+  over. Under 0 a child of the game's UI is under the world: not seen.
+- **A slider:** 0 to 1, at 0, till said. Its thumb goes from its left, an
+  upright one's from its bottom (the least value there).
+- **A text area** (`CTextArea`, +0x61dd30, +0x61e0b0, +0x61da20): its
+  lines are `TextAreaLineHeight` + `TextAreaLineGap` apart (0.015, 0) from
+  `TextAreaInset` (0.01) under its top, in its own font. As many are seen
+  as fit between the insets, a whole number of them one less (0.06 of
+  0.015: 3), the last ones. They're as wide as the area less both insets,
+  its scroll bar's width and 0.0165, whether the bar's seen or not; it is
+  when there are more lines than are seen, its thumb at the bottom for the
+  last. No `TextAreaScrollBar`: one of its own, 0.03 wide.
+- The lights, levels, lines and values are the same in a save loaded.
+
 ## Reference: how the game reads FDF (step 1)
 
 `wc3-run fdf <game> <file.toc> [frame ...]` (Game.dll's loader alone;

@@ -378,7 +378,9 @@ writes).
   it, pressed anywhere on it or its thumb pulled: the value is the mouse's
   part of as much as the thumb goes (a `SCROLLBAR`: of all the bar), from
   the least, at the step's multiples (`SliderStepSize`,
-  `BlzFrameSetStepSize`; none said: any value, a `SCROLLBAR`'s by 0.01).
+  `BlzFrameSetStepSize`; none said: any value, a `SCROLLBAR`'s by 0.01). An FDF's negative step is
+  the positive; its 0 puts 0 whatever's pulled (`BlzFrameSetStepSize`'s 0:
+  any value).
 - **A text area** (`CTextArea`, +0x61dd30, +0x61e0b0, +0x61da20): its
   lines are `TextAreaLineHeight` + `TextAreaLineGap` apart (0.015, 0) from
   `TextAreaInset` (0.01) under its top, in its own font. As many are seen

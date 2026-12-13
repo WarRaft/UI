@@ -12,8 +12,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 
 - **Status:** steps 1–5, 7 and 8 of the plan done (how the game reads
   FDF, the definitions, the live tree, the layout, the scene, picking in
-  the editor, a map's own frames); step 6 all but models, sprites and
-  frames made by code: VS Code draws an `.fdf` (Frames) and the game's
+  the editor, a map's own frames); step 6 all but frames made by code:
+  VS Code draws an `.fdf` (Frames) and the game's
   console as the map's units have it (Console) without the game.
 - **Run:** Test Map or Edit UI (the buttons in VS Code, on any file
   here), or `wc3 build --project .` (`build/scene.w3x`); wc3-run only
@@ -93,7 +93,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    definitions (FDF)", Frames, Console), the portrait and the clock
    with it ("The portrait and the clock" below); the console's frames moved there are a
    function's calls in the map's code ("Frames moved by code" below);
-   left: an FDF's own models and sprites, frames made by code.
+   an FDF's own models too ("Models in an FDF" below); left: frames
+   made by code.
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
@@ -258,6 +259,46 @@ lights, materials). Drawn so by wc3-rs's Console
 - **A geoset's colour with no key in the animation** (`KGAC` has keys,
   none of them in it) is black, an alpha's (`KGAO`) 1: the clock's star
   is there by day, unseen.
+
+## Reference: models in an FDF (Game.dll 1.26a)
+
+Read in the code (the types' setups, table +0x969cb8; CSpriteFrame's
+model +0x60f360, its drawing +0x60ec00) and measured on a map that has
+each case (`../wc3-run/tests/maps/fdf-models.sh`); drawn so by wc3-rs's
+Frames (`editor/src/sprites.rs`, `webview/console-models.js`).
+
+- **What's drawn:** a SPRITE's, a MODEL's or a STATUSBAR's
+  `BackgroundArt`, a STATUSBAR's `StatusBarSprite`, a control's (BUTTON
+  ...) `ControlArt`: its `BackgroundArt` is passed over.
+- **No camera** (no `SpriteCamera`, or one the model hasn't): the model's
+  origin is at the frame's bottom left corner, a unit of it one of the
+  screen's (0.8 x 0.6), seen from above (+z to the viewer), z from -500
+  to 500. The frame's `Width` and `Height` change nothing of it.
+- **`SpriteScale x y z`** (three floats, no commas): the first is the
+  scale of all. Particles go further apart by it, none gets bigger.
+- **`SpriteCamera n`:** through the model's camera, over the **viewport**;
+  its fov as the portrait's (`fov / sqrt(1 + aspect²)`, the viewport's
+  aspect). The viewport is the whole screen, unless the frame or the
+  nearest above it has `LayerStyle "SETSVIEWPORT"`: then that one's
+  rectangle (it clips what has no camera too). `SpriteScale` scales the
+  model about its origin, not its camera: it goes out of sight.
+- **Light:** none: what's lit is black, `Unshaded` layers are as they are;
+  team colour is white. `LayerStyle "NOSHADING"` changes nothing. (Not
+  looked at in Reforged.)
+- **Animation:** a SPRITE plays the model's first sequence, whatever its
+  name: round, or once, held at its end (`NonLooping`). A MODEL plays
+  nothing: its tracks are at their last keys, global sequences and
+  particles go on. A `StatusBarSprite` is at the bar's value's part of the
+  first sequence: 50 when it's made, between `Values min max,` (two
+  floats, no comma between; 0 and 100): `20 60` is 75%; past the most it
+  goes round (`0 10`: 0%).
+- **`Alpha`** (a whole number, 0 to 255) fades the model's materials, not
+  its particles.
+- **Size:** by the points where they say it; where neither they nor
+  `Width` and `Height` do, the model's extent (`MODL`) times the scale.
+  Off by a few per cent for Footman, Peasant and Peon, why isn't known;
+  exact for seven others.
+- Drawn in the definition's order, the later over the earlier.
 
 ## Reference: frames moved by code (Game.dll 1.26a, wc3-run)
 

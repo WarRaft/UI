@@ -384,7 +384,9 @@ writes).
   when there are more lines than are seen, its thumb at the bottom for the
   last. No `TextAreaScrollBar`: one of its own, 0.03 wide.
   Scrolled, the bar's value is how many lines are under those seen (a
-  notch of the wheel: one); lines added don't move a scrolled one. Its
+  notch of the wheel: one; the bar pressed or its thumb pulled: the
+  mouse's part of the bar's height by the lines there are under the first
+  ones, rounded, wherever the thumb is held); lines added don't move a scrolled one. Its
   first drawing puts it at the last lines, so wc3-run keeps a value said
   before (`BlzFrameSetValue` of the area; `frame_scroll.rs`).
 - The lights, levels, lines and values are the same in a save loaded.

@@ -363,6 +363,16 @@ writes).
 - **Levels** (`BlzFrameSetLevel`): a frame's over its parent's other
   children of a lesser one, all at 0 first; of one level the last set is
   over. Under 0 a child of the game's UI is under the world: not seen.
+- **A simple frame's shown or not** is one flag (+0x94; 0x6f609b50 shows,
+  0x6f609ad0 hides): shown, every simple frame in it is, one hidden by
+  itself before too; in a hidden one neither does anything. A frame that
+  isn't simple has its own. `BlzFrameIsVisible` says the flag: a simple
+  frame's in a hidden one false, another's its own, a String's true.
+- **What a frame's asked** (`BlzFrameGetWidth`, `GetHeight`, `GetText`,
+  `GetValue` ...) right as it's made is what its definition says: 0 with
+  no size said (a text's too), a button's text its text frame's, a value
+  by `SliderInitialValue`, a simple status bar's 50 of 0 to 100. A
+  String's and a Texture's parent is null.
 - **Simple frames' levels:** CSimpleTop draws them all together, not as
   they're in each other, after the portrait and before the clock, the
   minimap and every frame that isn't simple: no level puts one over a

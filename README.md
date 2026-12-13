@@ -383,6 +383,10 @@ writes).
   its scroll bar's width and 0.0165, whether the bar's seen or not; it is
   when there are more lines than are seen, its thumb at the bottom for the
   last. No `TextAreaScrollBar`: one of its own, 0.03 wide.
+  Scrolled, the bar's value is how many lines are under those seen (a
+  notch of the wheel: one); lines added don't move a scrolled one. Its
+  first drawing puts it at the last lines, so wc3-run keeps a value said
+  before (`BlzFrameSetValue` of the area; `frame_scroll.rs`).
 - The lights, levels, lines and values are the same in a save loaded.
 
 ## Reference: how the game reads FDF (step 1)

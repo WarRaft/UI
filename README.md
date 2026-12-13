@@ -89,9 +89,10 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    code (origin frame, by name and context, a child) and its points;
    moving or resizing writes the map's code or FDF (text is the truth).
    Done for one `.fdf` and the game's console (wc3-rs README, "Frame
-   definitions (FDF)", Frames, Console); left: models (portraits, the
-   clock) and sprites, frames made by code, the console's frames moved
-   there (Edit UI does it in the game).
+   definitions (FDF)", Frames, Console), the portrait and the clock
+   with it ("The portrait and the clock" below); left: an FDF's own models
+   and sprites, frames made by code, the console's frames moved there (Edit
+   UI does it in the game).
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
@@ -223,6 +224,39 @@ Addresses are the DLL's at its base 0x6F000000.
 - **Loading:** the engine's start (0x6F008420, `Engine.cpp`) opens
   `FramedefErrors.log` (`CFrameDefStatus`), where every error goes, then
   loads `UI\FrameDef\FrameDef.toc`.
+
+## Reference: the portrait and the clock (Game.dll 1.26a)
+
+Read in the code and measured in wc3-run (`WC3RUN_DRAWDUMP`: matrices,
+lights, materials). Drawn so by wc3-rs's Console
+(`editor/src/sprites.rs`, `extension/webview/console-models.js`).
+
+- **The portrait's model:** `<the unit's file>_portrait.mdx`, else the
+  unit's model itself (0x6F27A950).
+- **Its place:** 0.2075, 0.030625 from the bottom left, 0.09 by 0.0856;
+  drawn first, the console's art over its corners. What the model doesn't
+  cover is black.
+- **Its camera:** the model's first, with its tracks; near and far the
+  camera's. Its field of view is the diagonal's, shared out as an angle,
+  not a tangent: the vertical one is `fov / sqrt(1 + aspect²)`, aspect
+  0.09/0.0856, the horizontal's tangent the vertical's times the aspect
+  (three heroes and units, to four digits).
+- **Its light:** one, directional, (-1, 0.8, -1) in the model's space,
+  white, its ambient 0.33; no other ambient.
+- **Its animation:** `Portrait` (`Portrait - 1`, `- 2` ... one picked
+  when the last ends), `Portrait Talk` while the unit speaks. Not known:
+  how often a variant of some rarity comes (the Console: 1 in 1 + rarity).
+- **The clock's model:** the skin's `TimeOfDayIndicator`, unlit, in the
+  screen's units: its origin the screen's bottom left; over the console's
+  art, under the upper buttons.
+- **Its animation:** `Stand` at `hour / DayHours` of its length (the
+  callback at 0x6F3659A0); `Stand Alternate` by a flag (which: not
+  known). Its global sequences don't move.
+- **The hour:** 0:00 when a map starts; a melee map's script sets 8:00
+  (`bj_MELEE_STARTING_TOD`).
+- **A geoset's colour with no key in the animation** (`KGAC` has keys,
+  none of them in it) is black, an alpha's (`KGAO`) 1: the clock's star
+  is there by day, unseen.
 
 ## Reference: how the game reads FDF (step 1)
 

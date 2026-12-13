@@ -10,10 +10,11 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 
 ## At a glance
 
-- **Status:** steps 1–5 and 8 of the plan done (how the game reads FDF,
-  the definitions, the live tree, the layout, the scene, a map's own
-  frames); step 6 begun: VS Code's Frames view draws an `.fdf` without
-  the game. Next: the whole console in the editor (6, 7).
+- **Status:** steps 1–5, 7 and 8 of the plan done (how the game reads
+  FDF, the definitions, the live tree, the layout, the scene, picking in
+  the editor, a map's own frames); step 6 all but models, sprites and
+  frames made by code: VS Code draws an `.fdf` (Frames) and the game's
+  console as the map's units have it (Console) without the game.
 - **Run:** Test Map or Edit UI (the buttons in VS Code, on any file
   here), or `wc3 build --project .` (`build/scene.w3x`); wc3-run only
   (its VM and natives). `tests/consoles.sh <game> <out>` after `wc3 build
@@ -21,7 +22,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
 - **Code:** `map/` (the map's files; `UI/Scene.fdf` the panel's frames),
   `src/scene.j` (the scene), `src/examples.j` (a function an example of
   reaching the game's frames), `src/panel.j` (their check boxes),
-  `tests/` (the tour of the consoles).
+  `tests/` (the tour of the consoles; `tests/map` units of its own whose
+  buttons want one place).
 - **Reference for what a frame is:** the game itself. Game.dll 1.26a reads
   the FDF files (its own tokenizer and parser, `IFDFile.cpp`), builds the
   frames (`CFrame`, `CSimpleFrame`, `CLayoutFrame`) and lays them out;
@@ -86,13 +88,16 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    picked shows its definition, its inheritance chain, how to reach it in
    code (origin frame, by name and context, a child) and its points;
    moving or resizing writes the map's code or FDF (text is the truth).
-   Done for one `.fdf` (wc3-rs README, "Frame definitions (FDF)",
-   Frames); left: the whole screen with the game's console, models and
-   sprites, frames made by code.
+   Done for one `.fdf` and the game's console (wc3-rs README, "Frame
+   definitions (FDF)", Frames, Console); left: models (portraits, the
+   clock) and sprites, frames made by code, the console's frames moved
+   there (Edit UI does it in the game).
 7. **Picking in the editor's scene:** units and buildings of the map
    picked as in the game, the console filled from the object data
    (abilities to command buttons by their positions, the inventory, the
-   build menu), as the game's frames show it in step 3.
+   build menu), as the game's frames show it in step 3. Done (Console;
+   one unit at a time), the same as the tour's trees: "The command card"
+   below for what the game does with the data.
 8. **The map's own frames:** its `.toc` and `.fdf` loaded
    (`BlzLoadTOCFile`), frames made (`BlzCreateFrame`,
    `BlzCreateSimpleFrame`, `BlzCreateFrameByType`), their texture, text
@@ -140,11 +145,43 @@ in the south, items on the ground.
   `BlzFrameClick`'s too.
 - **The tour** (`tests/consoles.sh`): 15 consoles (each building, a
   worker, one and four soldiers, a caster, both heroes, the shops, an
-  enemy, the mine) and each example on and off, the game's whole frame
+  enemy, the mine), 38 of units it makes (other races', two attacks,
+  ancients, shops, `tests/map`'s), a building menu and a hero's skills
+  (`BlzFrameClick`), and each example on and off, the game's whole frame
   tree for each in `<out>/<name>.json`. Checked: where each example puts
   its frames, and that off, every frame code can reach is where it was.
   Not checked by it: the upper bar's alpha (seen in a picture), the
   tooltip under a mouse, two players.
+
+## Reference: the command card (Game.dll 1.26a)
+
+From the tour's trees, and the code where an address is given.
+
+- **A place taken:** the button goes to the first free place after it
+  (along the row, then the next), with none to the first before it
+  (`0x6f36d3e0`).
+- **Who comes first:** the buttons are in a table by object and order
+  (`0x6f3777d0`), one added at its end when it's first met in the whole
+  game and kept, and the card is filled in that order (`0x6f372cb0`): of
+  two that want one place the one shown earlier in the game has it, so
+  the same unit's card depends on what was selected before. Not the list's
+  order (`Trains` turned round is the same card).
+- **A menu stays open** when a script selects another unit (the tour
+  closes it by Cancel).
+- **Damage:** one for each attack the unit has, the second beside the
+  first; none for an attack on trees alone (a peasant's), nor for a second
+  like the first (a mortar team's). What stands on its roots has the
+  attacks its `Aroo` says. No `showUI`: the panel shows it, the Attack
+  button is missing.
+- **Shops:** `Anei`'s button (no ability, its `Buttonpos` in
+  `NeutralAbilityFunc.txt`) when the shop's `Aneu` or `Aall` has `DataC1`;
+  goods grey with no unit of the player's within its `DataA1`; a unit's
+  own shop (`Makeitems`) counts no stock of what lacks its `Requires`.
+- **The rest:** the rally button is the unit's race's; under the name is
+  the class `UnitGlobalStrings.txt` says for its `type` (Undead,
+  Mechanical ...), not for a building; `Stop` is lit at rest but for
+  buildings; an ability cast by itself shows `Unart` only when the player
+  has what it needs.
 
 ## Reference: Game.dll 1.26a
 

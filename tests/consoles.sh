@@ -22,7 +22,7 @@ env = dict(os.environ, WC3RUN_INSPECT=str(listen.getsockname()[1]), WC3RUN_ACTIV
 p = subprocess.Popen([run, f"{game}/War3.exe", "-window", "-loadfile", "Maps\\Test\\ui-tour.w3x"], env=env, stdout=open(f"{out}/wc3-run.log", "w"), stderr=subprocess.STDOUT)
 said = f"{game}/Logs/ui-tour"
 life = 0
-tree, now, since, done, seen, end = None, None, 0, False, set(), time.time() + 300
+tree, now, since, done, seen, end = None, None, 0, False, set(), time.time() + 420
 try:
     listen.settimeout(60)
     s, _ = listen.accept()

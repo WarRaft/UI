@@ -5,6 +5,8 @@ game="/Volumes/TrascendSSD/Warcraft III (Vanilla)/Warcraft III 1.26a Full (EN)"
 
 [map]
 root=../map
+// Units whose buttons want one place.
+root=map
 
 [code]
 sources=../src,src

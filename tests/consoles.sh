@@ -15,7 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$game/Maps/Test" "$game/Logs/ui-tour" "$out"
 cp "$here/build/$tour.w3x" "$game/Maps/Test/$tour.w3x"
 rm -f "$game/Logs/ui-tour/"*.txt "$out/"*.json
-exec python3 -I - "$game" "$out" "${WC3_RUN:-$here/../../wc3-run/target/release/wc3-run}" "$tour" <<'PY'
+exec python3 -I - "$game" "$out" "${WC3_RUN:-$(cd "$here/../../wc3-run" && cargo metadata --no-deps --format-version 1 < /dev/null | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')/release/wc3-run}" "$tour" <<'PY'
 import json, os, socket, subprocess, sys, time
 game, out, run, tour = sys.argv[1:]
 listen = socket.create_server(("127.0.0.1", 0))

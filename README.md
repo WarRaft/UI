@@ -89,8 +89,8 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    picked shows its definition, its inheritance chain, how to reach it in
    code (origin frame, by name and context, a child) and its points;
    moving or resizing writes the map's code or FDF (text is the truth).
-   Done for one `.fdf` and the game's console (wc3-rs README, "Frame
-   definitions (FDF)", Frames, Console), the portrait and the clock
+   Done for one `.fdf` and the game's console (wc3-rs's
+   `docs/frames.md`), the portrait and the clock
    with it ("The portrait and the clock" below); the console's frames moved there are a
    function's calls in the map's code ("Frames moved by code" below);
    an FDF's own models too ("Models in an FDF" below), and the

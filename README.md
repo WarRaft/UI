@@ -111,7 +111,7 @@ the readers live in the toolchain's crates (`../wc3-rs`, `../fdf-rs`,
    in wc3-run's log), parents and children (`BlzFrameGetParent`,
    `BlzFrameSetParent`, `BlzFrameGetChildrenCount`, `BlzFrameGetChild`,
    `BlzFrameGetName`), events (`BlzTriggerRegisterFrameEvent`,
-   `BlzGetTriggerFrame` ..., `BlzFrameClick`: wc3-run's README, "Events").
+   `BlzGetTriggerFrame` ..., `BlzFrameClick`: wc3-run's `docs/extensions.md`).
    Controls' values and state too (`BlzFrameSetValue`,
    `BlzFrameSetEnable`, `BlzFrameSetAlpha` ...: "Values and state").
    How they look (`BlzFrameSetScale`, `BlzFrameSetTextColor`,
